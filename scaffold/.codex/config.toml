@@ -1,0 +1,23 @@
+# Uncomment the overrides this project needs.
+# model = "gpt-6.2-sol"
+# sandbox_mode = "workspace-write"
+# approval_policy = "on-request"
+
+# [mcp_servers.openaiDeveloperDocs]
+# url = "https://developers.openai.com/mcp"
+
+# Enable for PR reviews if the session has no GitHub MCP connection.
+# [mcp_servers.github]
+# url = "https://api.githubcopilot.com/mcp/"
+# bearer_token_env_var = "GITHUB_PERSONAL_ACCESS_TOKEN"
+
+[mcp_servers.markdown_writer]
+command = "uv"
+args = ["run", "--script", ".codex/custom-tools/markdown_writer.py"]
+
+[mcp_servers.ask_user_form]
+command = "uv"
+args = ["run", "--managed-python", "--script", ".codex/custom-tools/ask_user_form.py"]
+
+[agents]
+max_concurrent_threads_per_session = 4

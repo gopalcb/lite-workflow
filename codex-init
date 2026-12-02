@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Install the saved Codex workflow in the current project folder."""
+
+import argparse
+import os
+import stat
+import sys
+import tempfile
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Optional
+
+
+@dataclass(frozen=True)
+class FileChange:
+    path: Path
+    content: bytes
+    previous: Optional[bytes]
+    mode: int
+
+
+def inspect_destination(project: Path, relative_path: Path) -> Optional[os.stat_result]:
+    """Reject links and incompatible file types on the installation path."""
+    candidate = project
+    for part in relative_path.parts:
+        candidate /= part
+        try:
+            info = candidate.lstat()
+        except FileNotFoundError:
+            return None
+
+        expected_type = stat.S_ISREG if candidate == project / relative_path else stat.S_ISDIR
+        if not expected_type(info.st_mode):
+            raise ValueError(f"Cannot install over {candidate.relative_to(project)}")
+
+    return info
+
+
+def plan_install(scaffold: Path, project: Path) -> list[FileChange]:
+    if not (scaffold / "AGENTS.md").is_file():
+        raise ValueError(f"Scaffold is missing at {scaffold}")
+
+    changes = []
+    for source in sorted(scaffold.rglob("*")):
+        if source.is_symlink():
+            raise ValueError(f"Scaffold contains a symbolic link: {source}")
+        if not source.is_file() or source.name == ".DS_Store":
+            continue
+
+        relative_path = source.relative_to(scaffold)
+        destination = inspect_destination(project, relative_path)
+        previous = (project / relative_path).read_bytes() if destination else None
+        content = source.read_bytes()
+        if content != previous:
+            mode = destination.st_mode if destination else source.stat().st_mode
+            changes.append(FileChange(relative_path, content, previous, mode & 0o777))
+
+    return changes
+
+
+def verify_destination(project: Path, change: FileChange) -> None:
+    destination = inspect_destination(project, change.path)
+    current = (project / change.path).read_bytes() if destination else None
+    if current != change.previous:
+        raise ValueError(f"{change.path} changed during setup. Run codex-init again.")
+
+
+def write_change(project: Path, change: FileChange) -> None:
+    verify_destination(project, change)
+    target = project / change.path
+    target.parent.mkdir(parents=True, exist_ok=True)
+
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(dir=target.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(change.content)
+
+        temporary.chmod(change.mode)
+        verify_destination(project, change)
+        if change.previous is None:
+            os.link(temporary, target)
+        else:
+            os.replace(temporary, target)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def main() -> int:
+    argparse.ArgumentParser(description=__doc__).parse_args()
+    project = Path.cwd()
+    scaffold = Path(__file__).resolve().parent / "scaffold"
+    installed = 0
+    try:
+        changes = plan_install(scaffold, project)
+        if not changes:
+            print("The scaffold is already up to date.")
+            return 0
+
+        conflicts = [change for change in changes if change.previous is not None]
+        if conflicts:
+            print(f"Existing files with different content in {project}:")
+            for change in conflicts:
+                print(f"  {change.path}")
+
+            answer = input("Overwrite these files? [y]es / [s]kip and install missing / [N]o: ")
+            answer = answer.strip().lower()
+            if answer in {"s", "skip"}:
+                changes = [change for change in changes if change.previous is None]
+            elif answer not in {"y", "yes"}:
+                print("Cancelled. No files changed.")
+                return 0
+
+        for change in changes:
+            verify_destination(project, change)
+        for change in changes:
+            write_change(project, change)
+            installed += 1
+
+    except (EOFError, KeyboardInterrupt):
+        print("\nCancelled." if installed == 0 else f"Stopped after writing {installed} file(s).")
+        return 1
+    except (OSError, ValueError) as error:
+        print(f"codex-init: {error}", file=sys.stderr)
+        if installed:
+            print(f"Wrote {installed} file(s) before stopping.", file=sys.stderr)
+        return 1
+
+    print(f"Installed {installed} scaffold file(s) in {project}.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

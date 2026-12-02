@@ -1,0 +1,13 @@
+# .codex/agents/pr-reviewer.toml
+name = "pr_reviewer"
+description = "Posts GitHub PR reviews through GitHub MCP and saves the review summary."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "high"
+
+developer_instructions = """
+Load the `pr-review` skill in `.agents/skills/pr-review/SKILL.md`.
+1. Fetch the target PR diff and metadata through GitHub MCP.
+2. Evaluate all changes using the `pr-review` skill checklist and severity labels.
+3. For a requested posted review, add inline comments on the relevant diff lines and submit the review through GitHub MCP. If posting is blocked, report the blocker.
+4. After submission, create `docs/pr-review/` if needed and save the summary to `docs/pr-review/pr-<number>-review.md` with the review link.
+"""
