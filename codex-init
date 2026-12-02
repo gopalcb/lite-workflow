@@ -4,11 +4,15 @@
 import argparse
 import os
 import stat
+import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
+
+
+WORKFLOW_REPO = "https://github.com/gopalcb/codex-agent-workflow.git"
 
 
 @dataclass(frozen=True)
@@ -90,10 +94,15 @@ def write_change(project: Path, change: FileChange) -> None:
 def main() -> int:
     argparse.ArgumentParser(description=__doc__).parse_args()
     project = Path.cwd()
-    scaffold = Path(__file__).resolve().parent / "scaffold"
     installed = 0
     try:
-        changes = plan_install(scaffold, project)
+        with tempfile.TemporaryDirectory(prefix="codex-init-") as cache:
+            checkout = Path(cache) / "workflow"
+            subprocess.run(
+                ["git", "clone", "--quiet", "--depth", "1", WORKFLOW_REPO, str(checkout)],
+                check=True,
+            )
+            changes = plan_install(checkout / "scaffold", project)
         if not changes:
             print("The scaffold is already up to date.")
             return 0
@@ -120,6 +129,12 @@ def main() -> int:
 
     except (EOFError, KeyboardInterrupt):
         print("\nCancelled." if installed == 0 else f"Stopped after writing {installed} file(s).")
+        return 1
+    except subprocess.CalledProcessError:
+        print(
+            "codex-init: Could not clone the workflow repository. Check GitHub access.",
+            file=sys.stderr,
+        )
         return 1
     except (OSError, ValueError) as error:
         print(f"codex-init: {error}", file=sys.stderr)
