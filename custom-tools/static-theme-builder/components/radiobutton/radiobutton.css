@@ -1,0 +1,9 @@
+/* Choice group and label styling comes from checkbox/checkbox.css. */
+.db-radiobutton {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--theme-accent);
+  cursor: inherit;
+}

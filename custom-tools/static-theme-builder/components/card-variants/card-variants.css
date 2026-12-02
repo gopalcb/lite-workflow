@@ -1,0 +1,4 @@
+.db-card-variants { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr)); gap: 12px; }
+.db-card--panel { background: var(--theme-field); }
+.db-card--accent { border-inline-start: 3px solid var(--theme-accent); }
+.db-card--quiet { border-color: transparent; background: transparent; }

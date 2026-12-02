@@ -1,0 +1,234 @@
+@import url("fonts/fonts.css");
+
+.db-catalog-appearance {
+  display: grid;
+  gap: 12px;
+  margin-block-end: 24px;
+  padding: 16px;
+  border: 1px solid var(--theme-rule);
+  background: var(--theme-surface);
+}
+
+.db-catalog-appearance h2 { font-size: .875rem; font-weight: 500; }
+.db-catalog-settings {
+  display: grid;
+  gap: 14px;
+}
+.db-catalog-setting-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr));
+  align-items: start;
+  gap: 12px;
+}
+
+.db-catalog-setting { display: grid; gap: 4px; min-inline-size: 0; }
+.db-catalog-setting label { font-size: .75rem; font-weight: 500; color: var(--theme-muted); }
+.db-catalog-save { justify-self: start; text-wrap: balance; }
+.db-catalog-settings-group { min-inline-size: 0; margin: 0; padding: 12px; border: 1px solid var(--theme-rule); }
+.db-catalog-settings-group legend { padding-inline: 4px; color: var(--theme-ink); font-weight: 500; }
+.db-catalog-checks { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-block-start: 8px; }
+.db-catalog-checks .db-choice { padding-inline-start: 0; }
+
+.db-catalog .db-shell-nav { gap: 12px; }
+.db-catalog-nav-group { display: grid; gap: var(--setting-nav-gap, 2px); }
+.db-catalog[data-nav-labels="false"] .db-shell-nav { gap: var(--setting-nav-gap, 2px); }
+.db-catalog[data-nav-labels="false"] .db-catalog-nav-group { display: contents; }
+.db-catalog[data-nav-labels="false"] .db-catalog-nav-group > h2 { display: none; }
+
+.db-catalog-nav-group > a {
+  display: block;
+}
+
+.db-catalog-heading {
+  padding-block-end: 1rem;
+  margin-block-end: 1.125rem;
+  border-block-end: 1px solid var(--shell-rule);
+}
+
+.db-catalog-heading h1 {
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.25;
+  letter-spacing: -.025em;
+  font-weight: 500;
+}
+
+.db-catalog-heading p {
+  margin: .375rem 0 0;
+  color: var(--shell-muted);
+  font-size: .8125rem;
+}
+
+.db-catalog-group + .db-catalog-group {
+  margin-block-start: 1.375rem;
+}
+
+.db-catalog-group > h2 {
+  margin: 0 0 .625rem;
+  font-size: .8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.db-catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.db-catalog-main {
+  container-type: inline-size;
+}
+
+@container (min-width: 48rem) {
+  .db-catalog-group:first-child .db-catalog-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 30rem) {
+  .db-catalog-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.db-catalog-specimen {
+  min-inline-size: 0;
+  border: 1px solid var(--theme-rule);
+  border-radius: var(--theme-radius);
+  background: var(--theme-surface);
+  color: var(--theme-ink);
+  scroll-margin-block-start: var(--catalogue-scroll-margin, 1rem);
+}
+
+.db-catalog-specimen:target {
+  outline: 1px solid var(--theme-accent);
+}
+
+.db-catalog-specimen--wide {
+  grid-column: 1 / -1;
+}
+
+.db-catalog-specimen-title {
+  margin: 0;
+  padding: .625rem .875rem;
+  border-block-end: 1px solid var(--theme-rule);
+  color: var(--theme-muted);
+  font-size: .75rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.db-catalog-specimen-body {
+  padding: 16px;
+}
+
+.db-catalog-specimen-body > .db-field + .db-field {
+  margin-block-start: .5rem;
+}
+
+.db-catalog-header-actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: 8px;
+}
+.db-catalog-saved-trigger { min-height: 28px; padding-inline: 8px; white-space: nowrap; }
+
+.db-catalog .db-shell-layout { --shell-right-track: 0px; --shell-right-gap: 0px; }
+
+.db-catalog-saved-dialog { width: min(520px, calc(100% - 32px)); }
+.db-catalog-saved-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block-end: 8px;
+  border-block-end: 1px solid var(--theme-rule);
+}
+.db-catalog-empty { padding-block: 12px; }
+.db-catalog-saved { display: grid; margin: 0; padding: 0; list-style: none; }
+.db-catalog-instance {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 12px;
+  border-block-end: 1px solid var(--theme-rule);
+}
+.db-catalog-instance-summary { min-width: 0; display: grid; overflow-wrap: anywhere; }
+.db-catalog-instance-summary > :is(span, time) { color: var(--theme-muted); font-size: .75rem; }
+.db-catalog-instance > a { flex-shrink: 0; }
+
+.db-catalog-status {
+  position: fixed;
+  z-index: 10;
+  inset: auto 1rem 1rem auto;
+  max-inline-size: min(21rem, calc(100% - 2rem));
+  padding: .625rem .875rem;
+  margin: 0;
+  background: var(--theme-surface);
+  border: 1px solid var(--theme-edge);
+  border-radius: var(--theme-radius);
+  font-size: .75rem;
+  pointer-events: none;
+}
+
+.db-catalog-status:empty {
+  padding: 0;
+  border: 0;
+}
+
+.db-catalog-status[data-error] {
+  border-color: var(--theme-danger);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .db-catalog-specimen {
+    transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+  }
+}
+
+@media (max-width: 960px) {
+  .db-catalog-nav-group { display: flex; flex-wrap: wrap; align-items: center; }
+  .db-catalog-nav-group h2 { width: 100%; margin-block-end: 2px; }
+  .db-catalog[data-nav-labels="false"] .db-shell-nav { display: flex; flex-wrap: wrap; }
+}
+
+.db-catalog .db-shell-header { position: relative; z-index: 2; }
+.db-catalog[data-header-sticky="true"] .db-shell-header { position: sticky; }
+.db-catalog-avatar { position: relative; }
+.db-catalog-avatar > button { cursor: pointer; }
+.db-catalog-avatar-options {
+  position: absolute;
+  inset: calc(100% + 8px) 0 auto auto;
+  display: grid;
+  min-inline-size: 160px;
+  padding: 4px;
+  background: var(--theme-surface);
+  border: 1px solid var(--theme-edge);
+  border-radius: var(--theme-radius);
+}
+.db-catalog-avatar-options :is(a, button) {
+  width: 100%;
+  text-align: start;
+  border: 0;
+  background: transparent;
+  padding: 6px 8px;
+  text-decoration: none;
+  color: var(--theme-ink);
+  cursor: pointer;
+}
+.db-catalog-avatar-options :is(a, button):hover { background: var(--theme-tint); }
+
+.db-catalog-save-details { display: grid; gap: 12px; }
+.db-catalog-save-details .db-textarea { min-height: 64px; }
+.db-catalog-instance-description { margin-block: 4px; white-space: pre-wrap; }
+
+.db-catalog-appearance {
+  --theme-control-height: 36px;
+  --theme-control-width: auto;
+  --theme-radius: 0px;
+  --theme-control-text: .8125rem;
+  --theme-control-inset: 9px;
+}

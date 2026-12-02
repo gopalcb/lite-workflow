@@ -1,0 +1,25 @@
+<div class="db-dialog-demo">
+  <div class="db-dialog-demo-options">
+    <label class="db-field"><span class="db-label">Dialog size</span>
+      <select class="db-dropdown" data-dialog-size>
+        <option value="small">Small</option>
+        <option value="medium" selected>Medium</option>
+        <option value="large">Large</option>
+      </select>
+    </label>
+    <label class="db-choice"><input class="db-checkbox" type="checkbox" data-dialog-header-rule checked> Header separator</label>
+    <label class="db-choice"><input class="db-checkbox" type="checkbox" data-dialog-footer-rule checked> Footer separator</label>
+  </div>
+  <button class="db-button" type="button" data-open-dialog="component-preview-dialog">Open dialog</button>
+  <dialog id="component-preview-dialog" class="db-dialog db-dialog--sections" data-size="medium" data-header-rule data-footer-rule aria-labelledby="component-dialog-title">
+    <header class="db-dialog__heading"><h4 id="component-dialog-title">Publish preview?</h4></header>
+    <div class="db-dialog__body"><p>This makes the preview available to your team.</p></div>
+    <footer class="db-dialog__footer">
+      <form method="dialog" class="db-dialog__actions">
+        <button class="db-button" type="submit" autofocus>Cancel</button>
+        <button class="db-button db-button--primary" type="submit" value="publish">Publish</button>
+      </form>
+    </footer>
+  </dialog>
+  <output data-dialog-result role="status"></output>
+</div>

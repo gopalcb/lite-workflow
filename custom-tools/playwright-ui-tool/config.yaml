@@ -1,0 +1,15 @@
+model:
+  id: mlx-community/Qwen3.5-9B-4bit
+  base_url: http://127.0.0.1:8080/v1
+  chat_template_kwargs:
+    enable_thinking: false
+  max_tokens: 700
+  timeout_seconds: 150
+
+browser:
+  action_timeout_ms: 5000
+  headless: true
+
+run:
+  max_model_turns: 16
+  timeout_seconds: 480

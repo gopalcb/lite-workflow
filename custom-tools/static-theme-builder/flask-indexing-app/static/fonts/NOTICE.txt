@@ -1,0 +1,2 @@
+Jost is distributed under the SIL Open Font License 1.1. See jost/OFL.txt.
+IBM Plex Mono © 2017 IBM Corp., with Reserved Font Name “Plex”. See ibm-plex-mono/OFL.txt.

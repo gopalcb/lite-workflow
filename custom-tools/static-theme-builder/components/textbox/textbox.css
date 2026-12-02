@@ -1,0 +1,61 @@
+/* Shared field styling for textbox, dropdown, and textarea. */
+.db-field {
+  display: grid;
+  min-width: 0;
+  gap: calc(var(--theme-space) * 2);
+}
+
+.db-label {
+  color: var(--theme-ink);
+  font-size: .75rem;
+  font-weight: 500;
+}
+
+.db-hint {
+  margin: 0;
+  color: var(--theme-muted);
+  font-size: .6875rem;
+}
+
+:where(.db-textbox, .db-dropdown, .db-textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--theme-control-height);
+  padding: 5px 9px;
+  border: 1px solid var(--theme-edge);
+  border-radius: var(--theme-radius);
+  background: var(--theme-field);
+  color: var(--theme-ink);
+  font: inherit;
+}
+
+:where(.db-textbox, .db-dropdown, .db-textarea):is(:hover, :focus-visible):enabled {
+  border-color: var(--theme-accent);
+}
+
+:where(.db-textbox, .db-textarea)::placeholder {
+  color: var(--theme-muted);
+  opacity: 1;
+}
+
+:where(.db-textbox, .db-textarea):read-only:enabled {
+  background: var(--theme-surface);
+  color: var(--theme-muted);
+}
+
+:where(.db-textbox, .db-dropdown, .db-textarea):disabled {
+  background: var(--theme-surface);
+  color: var(--theme-muted);
+  opacity: .7;
+  cursor: default;
+}
+
+:where(.db-textbox, .db-dropdown, .db-textarea)[aria-invalid="true"] {
+  border-color: var(--theme-danger);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(.db-textbox, .db-dropdown, .db-textarea) {
+    transition: border-color 150ms ease, background-color 150ms ease;
+  }
+}

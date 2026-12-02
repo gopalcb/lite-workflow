@@ -1,0 +1,54 @@
+.db-card__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--theme-space) * 2);
+  padding: calc(var(--theme-space) * 2) calc(var(--theme-space) * 3);
+  border-block-end: 1px solid var(--theme-rule);
+  text-align: start;
+}
+
+.db-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--theme-space);
+  max-inline-size: 100%;
+  margin-inline-start: auto;
+}
+
+.db-card__actions .db-button {
+  min-height: max(28px, calc(var(--theme-control-height) - var(--theme-space)));
+}
+
+.db-card__actions .db-button[aria-pressed="true"] {
+  border-color: var(--theme-accent);
+  background: var(--theme-tint);
+}
+
+.db-card__details {
+  display: grid;
+  gap: var(--theme-space);
+  margin: var(--theme-space) 0 0;
+  font-size: .75rem;
+}
+
+.db-card__details[hidden] {
+  display: none;
+}
+
+.db-card__details div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--theme-space);
+}
+
+.db-card__details dt {
+  color: var(--theme-muted);
+}
+
+.db-card__details dd {
+  margin: 0;
+}

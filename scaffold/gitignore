@@ -1,0 +1,6 @@
+# Local Codex workflow and generated themes
+/.agents/
+/.codex/
+/docs/
+/project-theme/
+/project-theme-indexing.md

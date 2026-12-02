@@ -1,0 +1,18 @@
+{
+  "description": "Open the project theme selector when an interactive Codex CLI session starts.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "^startup$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "directory=\"$PWD\"; while [ \"$directory\" != / ] && [ ! -f \"$directory/.codex/hooks/frontend-theme-start.py\" ]; do directory=\"${directory%/*}\"; [ -n \"$directory\" ] || directory=/; done; if [ -f \"$directory/.codex/hooks/frontend-theme-start.py\" ]; then python3 \"$directory/.codex/hooks/frontend-theme-start.py\"; fi",
+            "timeout": 5,
+            "statusMessage": "Checking project theme setup"
+          }
+        ]
+      }
+    ]
+  }
+}

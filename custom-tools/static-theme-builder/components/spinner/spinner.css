@@ -1,0 +1,17 @@
+.db-loader-group { display: flex; flex-wrap: wrap; gap: 14px; }
+.db-loader-group > div { display: grid; justify-items: center; gap: 8px; min-inline-size: 40px; }
+.db-loader { --loader-size: max(20px, calc(var(--theme-control-height) * .65)); display: flex; align-items: center; justify-content: center; gap: 3px; width: var(--loader-size); height: var(--loader-size); color: var(--theme-accent); }
+.db-loader--ring, .db-loader--orbit { position: relative; border: 2px solid var(--theme-rule); border-radius: 50%; }
+.db-loader--ring { border-top-color: currentColor; }
+.db-loader i { display: block; background: currentColor; width: 4px; height: 4px; }
+.db-loader--dots i, .db-loader--orbit i { border-radius: 50%; }
+.db-loader--bars i { height: 16px; }
+.db-loader--orbit i { position: absolute; top: -2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .db-loader:is(.db-loader--ring, .db-loader--orbit) { animation: db-loader-spin 850ms linear infinite; }
+  .db-loader:not(.db-loader--orbit) i { animation: db-loader-pulse 850ms ease-in-out infinite alternate; }
+  .db-loader i:nth-child(2) { animation-delay: 120ms; }
+  .db-loader i:nth-child(3) { animation-delay: 240ms; }
+}
+@keyframes db-loader-spin { to { transform: rotate(360deg); } }
+@keyframes db-loader-pulse { 0%, 30% { transform: scaleY(.45); opacity: .5; } 100% { transform: scaleY(1); } }

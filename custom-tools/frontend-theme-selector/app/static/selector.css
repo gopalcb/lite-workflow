@@ -1,0 +1,82 @@
+.fts-main { display: grid; gap: 16px; }
+
+.fts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 294px), 1fr));
+  gap: 12px;
+}
+
+.fts-card { min-width: 0; height: 100%; }
+.fts-card .db-card__body { display: grid; gap: 8px; justify-items: start; }
+.fts-card .db-shell-actions { margin-block-start: auto; }
+.fts-card:has([aria-pressed="true"]) { border-color: var(--theme-accent); }
+.fts-card h2, .fts-main h1 { overflow-wrap: anywhere; }
+.fts-heading { display: flex; align-items: start; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.fts-save { align-items: center; }
+.fts-main progress { width: min(100%, 360px); accent-color: var(--theme-accent); }
+
+.fts-indexing {
+  min-block-size: 22rem;
+  block-size: 100dvh;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.fts-indexing .db-shell-layout { grid-template-rows: minmax(0, 1fr); }
+.fts-indexing .fts-main {
+  grid-template-rows: auto minmax(0, 1fr);
+  min-block-size: 0;
+  align-self: stretch;
+}
+
+.fts-indexing .fts-card .db-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  block-size: 100%;
+}
+
+.fts-logs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-block-size: 0;
+  inline-size: 100%;
+}
+
+.fts-log-scroll {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  border: 1px solid var(--theme-rule);
+  border-radius: var(--theme-radius);
+  background: var(--theme-field);
+  font-size: var(--shell-label-size);
+}
+
+.fts-log-scroll::-webkit-scrollbar { width: 12px; }
+.fts-log-scroll::-webkit-scrollbar-track { background: var(--theme-surface); }
+.fts-log-scroll::-webkit-scrollbar-thumb {
+  border: 2px solid var(--theme-surface);
+  border-radius: var(--theme-radius);
+  background: var(--theme-edge);
+}
+
+.fts-log-scroll ol {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+}
+
+.fts-log-scroll li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.fts-log-scroll time { color: var(--theme-muted); }

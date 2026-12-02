@@ -1,0 +1,4 @@
+.db-editorial { display: grid; gap: 8px; padding: var(--theme-component-pad, 16px); }
+.db-editorial h4, .db-editorial blockquote { margin: 0; }
+.db-editorial__category { color: var(--theme-accent); font-size: .75rem; }
+.db-editorial blockquote { border-inline-start: 2px solid var(--theme-accent); padding-inline-start: 12px; color: var(--theme-muted); }

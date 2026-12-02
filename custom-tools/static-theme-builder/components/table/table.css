@@ -1,0 +1,9 @@
+.db-table-scroll { overflow: auto; }
+.db-table { border-collapse: collapse; inline-size: 100%; min-inline-size: 260px; text-align: start; font-size: var(--theme-control-text, .8125rem); }
+.db-table caption { text-align: start; padding-block-end: 8px; font-weight: 500; }
+.db-table :is(th, td) { padding: calc(var(--theme-component-pad, 16px) / 2) 12px; border-block-end: 1px solid var(--theme-rule); text-align: start; }
+.db-table thead, .db-table tbody tr:nth-child(even) { background: var(--theme-field); }
+.db-table-sort { display: inline; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+.db-table-sort:hover { color: var(--theme-accent); }
+.db-table [aria-sort="ascending"] button::after { content: " ↑"; }
+.db-table [aria-sort="descending"] button::after { content: " ↓"; }

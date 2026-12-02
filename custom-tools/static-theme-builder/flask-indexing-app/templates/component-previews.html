@@ -1,0 +1,17 @@
+      <div id="component-previews">
+        {% for key, title, entries in groups %}
+        <section class="db-catalog-group" aria-labelledby="group-{{ key }}">
+          <h2 id="group-{{ key }}">{{ title }}</h2>
+          <div class="db-catalog-grid">
+            {% for slug, label in entries %}
+            <article class="db-catalog-specimen{% if slug in ('form-group', 'table', 'card-variants') %} db-catalog-specimen--wide{% endif %}" id="component-{{ slug }}" aria-labelledby="title-{{ slug }}">
+              <h3 class="db-catalog-specimen-title" id="title-{{ slug }}">{{ label }}</h3>
+              <div class="db-catalog-specimen-body">
+                {% include 'components/' ~ slug ~ '/' ~ slug ~ '.html' %}
+              </div>
+            </article>
+            {% endfor %}
+          </div>
+        </section>
+        {% endfor %}
+      </div>

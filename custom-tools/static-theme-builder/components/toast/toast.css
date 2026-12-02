@@ -1,0 +1,26 @@
+.db-toast-demo { display: grid; justify-items: start; gap: 10px; }
+.db-toast-demo > label { width: 100%; }
+.db-toast:not(:popover-open) { display: none; }
+.db-toast:popover-open {
+  position: fixed;
+  inset: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: max-content;
+  max-inline-size: calc(100% - 32px);
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--theme-edge);
+  border-inline-start: 2px solid var(--theme-accent);
+  border-radius: var(--theme-radius);
+  background: var(--theme-field);
+  color: var(--theme-ink);
+}
+.db-toast[data-position^="top-"] { top: calc(var(--sticky-header-offset, 0px) + 16px); }
+.db-toast[data-position^="bottom-"] { bottom: 16px; }
+.db-toast[data-position$="-left"] { left: 16px; }
+.db-toast[data-position$="-right"] { right: 16px; }
+.db-toast[data-position="top-center"] { left: 50%; translate: -50% 0; }

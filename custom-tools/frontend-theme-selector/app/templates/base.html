@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Frontend theme selector{% endblock %}</title>
+  {% for asset in picker_assets %}
+  <link rel="stylesheet" href="{{ url_for('theme_asset', name=asset) }}">
+  {% endfor %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='selector.css') }}">
+  {% block assets %}{% endblock %}
+</head>
+<body class="db-shell{% block body_class %}{% endblock %}" {% for key, value in settings.items() %}data-{{ key }}="{{ value|string|lower }}" {% endfor %}style="{% for key, value in variables.items() %}{{ key }}:{{ value }};{% endfor %}">
+  <div class="db-shell-layout" data-shell-left="closed" data-shell-right="closed">
+    <main class="db-shell-main fts-main">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>

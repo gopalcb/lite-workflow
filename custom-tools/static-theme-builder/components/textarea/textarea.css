@@ -1,0 +1,17 @@
+/* The shared field appearance comes from textbox/textbox.css. */
+.db-textarea {
+  min-height: 100px;
+  padding-block: 7px;
+  resize: vertical;
+}
+
+.db-textarea-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.db-textarea-count {
+  font-variant-numeric: tabular-nums;
+}

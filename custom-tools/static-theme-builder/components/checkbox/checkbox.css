@@ -1,0 +1,45 @@
+/* Shared choice group and label styles for checkbox and radiobutton. */
+.db-choice-group {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  gap: 2px;
+  border: 0;
+}
+
+.db-choice-group legend {
+  margin-block-end: var(--theme-space);
+  padding: 0;
+  color: var(--theme-ink);
+  font-size: .75rem;
+  font-weight: 650;
+}
+
+.db-choice {
+  display: flex;
+  min-height: 28px;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px;
+  border-radius: var(--theme-radius);
+  cursor: pointer;
+}
+
+.db-choice:has(input:enabled):hover {
+  background: var(--theme-tint);
+}
+
+.db-choice:has(input:disabled) {
+  color: var(--theme-muted);
+  cursor: default;
+}
+
+.db-checkbox {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--theme-accent);
+  cursor: inherit;
+}

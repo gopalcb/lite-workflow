@@ -1,0 +1,6 @@
+.db-feedback { display: grid; gap: 8px; }
+.db-feedback p { margin: 0; border-inline-start: 2px solid var(--feedback-color); background: var(--theme-field); padding: 8px 10px; }
+.db-feedback strong { color: var(--feedback-color); }
+.db-feedback__success { --feedback-color: var(--theme-success); }
+.db-feedback__info { --feedback-color: var(--theme-accent); }
+.db-feedback__error { --feedback-color: var(--theme-danger); }

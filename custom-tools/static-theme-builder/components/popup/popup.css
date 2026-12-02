@@ -1,0 +1,14 @@
+.db-dialog { width: min(400px, calc(100% - 32px)); max-block-size: calc(100dvh - 32px); padding: var(--theme-component-pad, 16px); border: 1px solid var(--theme-edge); border-radius: var(--theme-radius); background: var(--theme-surface); color: var(--theme-ink); }
+.db-dialog::backdrop { background: rgb(12 15 22 / 54%); }
+.db-dialog h4 { margin: 0 0 8px; }
+.db-dialog__actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-block-start: 16px; }
+[data-dialog-result]:not(:empty) { display: block; margin-block-start: 8px; }
+
+.db-dialog-demo-options { display: grid; gap: 6px; margin-block-end: 10px; }
+.db-dialog--sections { --dialog-width: 400px; width: min(var(--dialog-width), calc(100% - 32px)); padding: 0; }
+.db-dialog--sections[data-size="small"] { --dialog-width: 300px; }
+.db-dialog--sections[data-size="large"] { --dialog-width: 640px; }
+.db-dialog :is(.db-dialog__heading, .db-dialog__body, .db-dialog__footer) { padding: var(--theme-component-pad, 16px); }
+.db-dialog__heading h4, .db-dialog__body p, .db-dialog__footer .db-dialog__actions { margin: 0; }
+.db-dialog[data-header-rule] .db-dialog__heading { border-block-end: 1px solid var(--theme-rule); }
+.db-dialog[data-footer-rule] .db-dialog__footer { border-block-start: 1px solid var(--theme-rule); }

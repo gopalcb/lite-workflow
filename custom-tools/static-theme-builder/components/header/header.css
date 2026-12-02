@@ -1,0 +1,4 @@
+.db-header-examples { display: grid; gap: 8px; }
+.db-header-sample { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: calc(var(--theme-component-pad, 16px) / 2); min-height: var(--theme-control-height); border-block-end: 1px solid var(--theme-rule); }
+.db-header-sample--toolbar { border: 1px solid var(--theme-rule); border-radius: var(--theme-radius); background: var(--theme-field); }
+.db-header-sample--centered { justify-content: center; text-align: center; }

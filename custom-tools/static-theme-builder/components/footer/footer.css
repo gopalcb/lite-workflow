@@ -1,0 +1,4 @@
+.db-footer-examples { display: grid; gap: 8px; }
+.db-footer-sample { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--theme-control-height); padding: calc(var(--theme-component-pad, 16px) / 2); border-block-start: 1px solid var(--theme-rule); color: var(--theme-muted); }
+.db-footer-sample--columns { align-items: start; }
+.db-footer-sample--columns > div { display: grid; gap: 4px; }

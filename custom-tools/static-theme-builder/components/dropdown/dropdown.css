@@ -1,0 +1,34 @@
+/* The shared field appearance comes from textbox/textbox.css. */
+.db-dropdown:enabled {
+  cursor: pointer;
+}
+
+.db-dropdown option {
+  background: var(--theme-field);
+  color: var(--theme-ink);
+}
+
+.db-dropdown option:disabled {
+  color: var(--theme-muted);
+}
+
+@supports (appearance: base-select) {
+  .db-dropdown, .db-dropdown::picker(select) { appearance: base-select; }
+  .db-dropdown::picker(select) {
+    margin-block: 4px;
+    padding: 4px;
+    border: 1px solid var(--theme-edge);
+    background: var(--theme-surface);
+    color: var(--theme-ink);
+  }
+  .db-dropdown::picker-icon { color: var(--theme-muted); }
+  .db-dropdown option { min-height: 32px; padding: 6px 8px; background: var(--theme-surface); }
+  .db-dropdown option:is(:checked, :hover) { background: var(--theme-tint); }
+  .db-dropdown option::checkmark { order: 1; margin-inline-start: auto; }
+}
+
+@supports (appearance: base-select) {
+  .db-dropdown { align-items: center; align-content: center; }
+  .db-dropdown::picker-icon { align-self: center; }
+  .db-dropdown option { align-items: center; }
+}

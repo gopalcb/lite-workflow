@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Indexing {{ theme.name }} (Local model: {{ model_name }}){% endblock %}
+{% block body_class %} fts-indexing{% endblock %}
+{% block assets %}
+<script src="{{ url_for('static', filename='indexing.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<h1 id="indexing-heading" data-theme-name="{{ theme.name }}">Indexing {{ theme.name }} (Local model: {{ model_name }})</h1>
+<div class="db-card fts-card" id="indexing" data-status-url="{{ url_for('indexing_status', logs=1) }}"
+     data-save-url="{{ url_for('save') }}" data-theme-id="{{ theme.id }}">
+  <div class="db-card__body">
+    <progress aria-label="Components indexed" id="progress" value="0" max="{{ total }}"></progress>
+    <p id="indexing-status" role="status">Preparing components…</p>
+    <button class="db-button" id="retry" type="button" hidden>Retry indexing</button>
+    <p id="index-result" hidden>Saved <code>project-theme-indexing.md</code> and the reusable project theme assets.</p>
+    <section class="fts-logs" aria-labelledby="indexing-logs-heading">
+      <h2 id="indexing-logs-heading">Indexing logs</h2>
+      <div class="fts-log-scroll" id="indexing-log" role="log" aria-labelledby="indexing-logs-heading" tabindex="0">
+        <ol id="indexing-log-entries"></ol>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

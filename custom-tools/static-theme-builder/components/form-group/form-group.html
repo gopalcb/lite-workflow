@@ -1,0 +1,32 @@
+<form class="db-form-group" data-form-group-demo method="post">
+  <fieldset class="db-form-group__fields">
+    <legend>Project settings</legend>
+    <div class="db-field">
+      <label class="db-label" for="form-group-project">Project name</label>
+      <input class="db-textbox" id="form-group-project" name="project" type="text" placeholder="Release notes" maxlength="60" required>
+    </div>
+    <div class="db-field">
+      <label class="db-label" for="form-group-cadence">Update cadence</label>
+      <select class="db-dropdown" id="form-group-cadence" name="cadence">
+        <option>Weekly</option>
+        <option>Monthly</option>
+        <option>On demand</option>
+      </select>
+    </div>
+    <div class="db-field db-form-group__wide">
+      <label class="db-label" for="form-group-notes">Notes</label>
+      <textarea class="db-textarea" id="form-group-notes" name="notes" rows="2" placeholder="Optional handoff notes"></textarea>
+    </div>
+    <fieldset class="db-form-group__delivery db-form-group__wide">
+      <legend class="db-label">Delivery</legend>
+      <label class="db-choice"><input class="db-radiobutton" name="delivery" type="radio" value="email" checked> Email</label>
+      <label class="db-choice"><input class="db-radiobutton" name="delivery" type="radio" value="dashboard"> Dashboard</label>
+    </fieldset>
+    <label class="db-choice db-form-group__wide"><input class="db-checkbox" name="notify" type="checkbox" checked> Send a reminder</label>
+  </fieldset>
+  <div class="db-form-group__actions">
+    <button class="db-button db-button--primary" type="submit" disabled>Apply settings</button>
+    <button class="db-button" type="reset">Reset</button>
+  </div>
+  <output class="db-form-group__feedback" data-form-group-feedback role="status"></output>
+</form>

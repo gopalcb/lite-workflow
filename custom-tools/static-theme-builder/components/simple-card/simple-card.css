@@ -1,0 +1,36 @@
+.db-card {
+  min-inline-size: 0;
+  border: 1px solid var(--theme-rule);
+  border-radius: var(--theme-radius);
+  background: var(--theme-surface);
+  color: var(--theme-ink);
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.db-card__body {
+  display: grid;
+  gap: var(--theme-space);
+  padding: calc(var(--theme-space) * 3);
+}
+
+.db-card .db-card__title {
+  margin: 0;
+  font-size: .8125rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.db-card__copy {
+  margin: 0;
+  color: var(--theme-muted);
+  font-size: .75rem;
+}
+
+.db-card__status {
+  justify-self: start;
+  margin-block-start: var(--theme-space);
+  color: var(--theme-success);
+  font-size: .75rem;
+  font-weight: 650;
+}

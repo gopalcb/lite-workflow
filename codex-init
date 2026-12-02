@@ -3,16 +3,47 @@
 
 import argparse
 import os
+import shlex
 import stat
 import subprocess
 import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
+from typing import Iterator, Optional
 
 
 WORKFLOW_REPO = "https://github.com/gopalcb/codex-agent-workflow.git"
+STATE_FILE = Path(".agents/state.json")
+IGNORE_FILE = Path(".gitignore")
+IGNORE_TEMPLATE = Path("gitignore")
+EXCLUDED_DOCS = {
+    Path("docs/agent-system-files-map.md"),
+    Path("docs/code-map.md"),
+    Path("docs/custom-mcp-smoke-test.md"),
+    Path("docs/data-model.md"),
+    Path("docs/frontend-theme-selector.md"),
+    Path("docs/index.md"),
+    Path("docs/playwright-ui-tool.md"),
+    Path("docs/security.md"),
+}
+PLAYWRIGHT_ARTIFACTS = Path(".codex/custom-tools/playwright-ui-tool/artifacts")
+STATIC_THEME_BUILDER = Path(".codex/custom-tools/static-theme-builder")
+STATIC_THEME_FONTS = STATIC_THEME_BUILDER / "flask-indexing-app/static/fonts"
+STATIC_THEME_FONT_ALIASES = {
+    STATIC_THEME_BUILDER / "fonts": STATIC_THEME_FONTS,
+    STATIC_THEME_BUILDER / "app-shell/fonts.css": STATIC_THEME_FONTS / "fonts.css",
+}
+ROOT_TEMPLATES = {
+    "skills": ".agents/skills",
+    "state.json": str(STATE_FILE),
+    "agents": ".codex/agents",
+    "config.toml": ".codex/config.toml",
+    "custom-tools": ".codex/custom-tools",
+    "hooks": ".codex/hooks",
+    "hooks.json": ".codex/hooks.json",
+    "rules": ".codex/rules",
+}
 
 
 @dataclass(frozen=True)
@@ -40,25 +71,104 @@ def inspect_destination(project: Path, relative_path: Path) -> Optional[os.stat_
     return info
 
 
-def plan_install(scaffold: Path, project: Path) -> list[FileChange]:
+def merge_ignore_rules(previous: bytes, template: bytes) -> bytes:
+    """Append missing scaffold rules and preserve project-specific entries."""
+    existing = set(previous.splitlines())
+    missing = [
+        line for line in template.splitlines()
+        if line and not line.startswith(b"#") and line not in existing
+    ]
+    if not missing:
+        return previous
+    separator = b"\n" if previous and not previous.endswith(b"\n") else b""
+    return previous + separator + b"\n".join(missing) + b"\n"
+
+
+def template_files(workflow: Path) -> Iterator[tuple[Path, Path]]:
+    scaffold = workflow / "scaffold"
     if not (scaffold / "AGENTS.md").is_file():
         raise ValueError(f"Scaffold is missing at {scaffold}")
 
-    changes = []
-    for source in sorted(scaffold.rglob("*")):
-        if source.is_symlink():
-            raise ValueError(f"Scaffold contains a symbolic link: {source}")
-        if not source.is_file() or source.name == ".DS_Store":
-            continue
+    roots = [(scaffold, Path())]
+    # A standalone initializer can fetch an older checkout with nested templates.
+    if (workflow / "config.toml").is_file() or not (scaffold / ".codex/config.toml").is_file():
+        roots.extend((workflow / name, Path(target)) for name, target in ROOT_TEMPLATES.items())
 
-        relative_path = source.relative_to(scaffold)
+    for root, target in roots:
+        if root.is_symlink():
+            raise ValueError(f"Scaffold contains a symbolic link: {root}")
+        if not root.exists():
+            raise ValueError(f"Scaffold template is missing at {root}")
+        sources = sorted(root.rglob("*")) if root.is_dir() else [root]
+        for source in sources:
+            relative_path = target / source.relative_to(root)
+            if relative_path in EXCLUDED_DOCS:
+                continue
+            if {"__pycache__", "node_modules", ".venv"}.intersection(relative_path.parts):
+                continue
+            if PLAYWRIGHT_ARTIFACTS in relative_path.parents:
+                continue
+            if "tool-calling-data" in relative_path.parts and source.name != ".gitignore":
+                continue
+            if source.is_symlink():
+                alias = STATIC_THEME_FONT_ALIASES.get(relative_path)
+                font_source = source.resolve()
+                if alias is None or font_source != root / alias.relative_to(target) or not font_source.exists():
+                    raise ValueError(f"Scaffold contains a symbolic link: {source}")
+                # Install the builder's bundled font aliases as ordinary assets.
+                assets = sorted(font_source.rglob("*")) if font_source.is_dir() else [font_source]
+                for asset in assets:
+                    if asset.is_symlink():
+                        raise ValueError(f"Scaffold contains a symbolic link: {asset}")
+                    if asset.is_file() and asset.name != ".DS_Store" and asset.suffix != ".pyc":
+                        yield asset, relative_path / asset.relative_to(font_source)
+                continue
+            if source.is_file() and source.name != ".DS_Store" and source.suffix != ".pyc":
+                yield source, relative_path
+
+
+def remove_legacy_doc_references(path: Path, content: bytes) -> bytes:
+    """Keep the older remote templates usable without the excluded guides."""
+    if path == Path("AGENTS.md"):
+        content = content.replace(
+            b" Use `docs/index.md` to find the references relevant to the user request.", b""
+        ).replace(
+            b" and add or update the entry in `docs/index.md`", b""
+        ).replace(
+            b" Add `docs/code-map.md` and `docs/security.md` to `docs/index.md` when first created.", b""
+        ).replace(
+            b" See [Frontend theme selector](docs/frontend-theme-selector.md).", b""
+        ).replace(
+            b"- Ask user permission before updating `docs/data-model.md`.\n", b""
+        )
+    if path == Path(".codex/rules/planning-rules.md"):
+        content = content.replace(b" and consult `docs/data-model.md` for data changes", b"")
+    return content
+
+
+def plan_install(workflow: Path, project: Path) -> list[FileChange]:
+    changes = []
+    legacy_layout = not (workflow / "config.toml").is_file()
+    for source, relative_path in template_files(workflow):
+        if relative_path == IGNORE_TEMPLATE:
+            relative_path = IGNORE_FILE
         destination = inspect_destination(project, relative_path)
+        if relative_path == STATE_FILE and destination:
+            continue
         previous = (project / relative_path).read_bytes() if destination else None
         content = source.read_bytes()
+        if legacy_layout:
+            content = remove_legacy_doc_references(relative_path, content)
+        if relative_path == IGNORE_FILE and previous is not None:
+            content = merge_ignore_rules(previous, content)
         if content != previous:
             mode = destination.st_mode if destination else source.stat().st_mode
             changes.append(FileChange(relative_path, content, previous, mode & 0o777))
 
+    if not inspect_destination(project, STATE_FILE) and not any(
+        change.path == STATE_FILE for change in changes
+    ):
+        changes.append(FileChange(STATE_FILE, b"{}\n", None, 0o644))
     return changes
 
 
@@ -91,23 +201,46 @@ def write_change(project: Path, change: FileChange) -> None:
             temporary.unlink(missing_ok=True)
 
 
+def install_shell_hook(workflow: Path) -> None:
+    hook = workflow / "theme-start.zsh"
+    if not hook.is_file() or Path(os.environ.get("SHELL", "")).name != "zsh":
+        return
+    directory = Path(os.environ.get("ZDOTDIR") or Path.home()).expanduser()
+    rc = directory / ".zshrc"
+    marker = "# codex-init theme startup"
+    if rc.is_file() and marker in rc.read_text(encoding="utf-8"):
+        return
+    directory.mkdir(parents=True, exist_ok=True)
+    with rc.open("a", encoding="utf-8") as stream:
+        stream.write(f"\n{marker}\nsource {shlex.quote(str(hook))}\n")
+    print(f"Enabled the Codex theme startup hook for new zsh sessions in {rc}.")
+
+
 def main() -> int:
     argparse.ArgumentParser(description=__doc__).parse_args()
     project = Path.cwd()
     installed = 0
     try:
-        with tempfile.TemporaryDirectory(prefix="codex-init-") as cache:
-            checkout = Path(cache) / "workflow"
-            subprocess.run(
-                ["git", "clone", "--quiet", "--depth", "1", WORKFLOW_REPO, str(checkout)],
-                check=True,
-            )
-            changes = plan_install(checkout / "scaffold", project)
+        workflow = Path(__file__).resolve().parent
+        if (workflow / "scaffold/AGENTS.md").is_file():
+            changes = plan_install(workflow, project)
+        else:
+            with tempfile.TemporaryDirectory(prefix="codex-init-") as cache:
+                checkout = Path(cache) / "workflow"
+                subprocess.run(
+                    ["git", "clone", "--quiet", "--depth", "1", WORKFLOW_REPO, str(checkout)],
+                    check=True,
+                )
+                changes = plan_install(checkout, project)
         if not changes:
+            install_shell_hook(workflow)
             print("The scaffold is already up to date.")
             return 0
 
-        conflicts = [change for change in changes if change.previous is not None]
+        conflicts = [
+            change for change in changes
+            if change.previous is not None and change.path != IGNORE_FILE
+        ]
         if conflicts:
             print(f"Existing files with different content in {project}:")
             for change in conflicts:
@@ -116,7 +249,10 @@ def main() -> int:
             answer = input("Overwrite these files? [y]es / [s]kip and install missing / [N]o: ")
             answer = answer.strip().lower()
             if answer in {"s", "skip"}:
-                changes = [change for change in changes if change.previous is None]
+                changes = [
+                    change for change in changes
+                    if change.previous is None or change.path == IGNORE_FILE
+                ]
             elif answer not in {"y", "yes"}:
                 print("Cancelled. No files changed.")
                 return 0
@@ -126,6 +262,7 @@ def main() -> int:
         for change in changes:
             write_change(project, change)
             installed += 1
+        install_shell_hook(workflow)
 
     except (EOFError, KeyboardInterrupt):
         print("\nCancelled." if installed == 0 else f"Stopped after writing {installed} file(s).")

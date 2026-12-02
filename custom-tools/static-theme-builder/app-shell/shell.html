@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A compact shell with responsive navigation and a secondary panel.">
+  <title>Dark Blue · App shell</title>
+  <link rel="stylesheet" href="../theme-shell.css">
+  <link rel="stylesheet" href="shell.css">
+  <link rel="stylesheet" href="fonts.css">
+  <script src="shell.js" defer></script>
+</head>
+<body class="db-shell">
+  <a class="db-shell-skip" href="#main">Skip to content</a>
+  <header class="db-shell-header" id="shell-top">
+    <div class="db-shell-bar">
+      <a class="db-shell-brand" href="shell.html">Dark Blue</a>
+      <nav class="db-shell-menu" aria-label="Main menu">
+        <a href="#overview">Overview</a>
+        <a href="#panels">Panels</a>
+        <a href="#shell-footer">Footer</a>
+      </nav>
+      <span class="db-shell-avatar" role="img" aria-label="Sample user avatar">DB</span>
+    </div>
+  </header>
+
+  <div class="db-shell-layout">
+    <aside class="db-shell-left" id="shell-left" aria-labelledby="left-title">
+      <h2 class="db-shell-rail-title" id="left-title">On this page</h2>
+      <nav class="db-shell-nav" aria-label="On this page">
+        <a href="#overview">Overview</a>
+        <a href="#panels">Panels</a>
+      </nav>
+    </aside>
+    <main class="db-shell-main" id="main" tabindex="-1">
+      <header class="db-shell-intro" id="overview">
+        <h1>App shell</h1>
+        <p class="db-shell-muted">A compact page frame for the Dark Blue component library.</p>
+      </header>
+      <section class="db-shell-demo" id="panels" aria-labelledby="panels-title">
+        <h2 id="panels-title">Panels</h2>
+        <div class="db-shell-actions" aria-label="Page panels" role="group">
+          <button class="db-shell-toggle" type="button" data-shell-toggle="left" aria-controls="shell-left" aria-expanded="true" hidden>Navigation</button>
+          <button class="db-shell-toggle" type="button" data-shell-toggle="right" aria-controls="shell-right" aria-expanded="true" hidden>Details</button>
+        </div>
+      </section>
+    </main>
+    <aside class="db-shell-right" id="shell-right" aria-labelledby="right-title">
+      <h2 class="db-shell-rail-title" id="right-title">Layout details</h2>
+      <p class="db-shell-muted">On narrow screens, the panels stack above and below the page content.</p>
+    </aside>
+  </div>
+
+  <footer class="db-shell-footer" id="shell-footer">
+    <div class="db-shell-bar"><span>Dark Blue · App shell</span><a href="#shell-top">Back to top</a></div>
+  </footer>
+</body>
+</html>

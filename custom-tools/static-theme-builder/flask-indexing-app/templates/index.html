@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Preview dark-blue UI components, try font and color combinations, and save theme instances.">
+  <title>{% if saved_preview %}{{ saved_preview.name or appearance.palette[selection.palette] }}{% else %}Dark Blue · Component library{% endif %}</title>
+  <link rel="stylesheet" href="{{ url_for('theme_asset', asset='theme-shell.css') }}">
+  <link rel="stylesheet" href="{{ url_for('theme_asset', asset='app-shell/shell.css') }}">
+  {% for asset in component_css %}
+  <link rel="stylesheet" href="{{ url_for('theme_asset', asset=asset) }}">
+  {% endfor %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='catalogue.css') }}">
+  <script src="{{ url_for('theme_asset', asset='app-shell/shell.js') }}" defer></script>
+  {% for asset in component_js %}
+  <script src="{{ url_for('theme_asset', asset=asset) }}" defer></script>
+  {% endfor %}
+  {% if not saved_preview %}<script src="{{ url_for('static', filename='catalogue.js') }}" defer></script>{% endif %}
+</head>
+<body class="db-shell db-catalog" {% for field, value in selection.items() %}data-{{ field }}="{{ value|string|lower }}" {% endfor %} style="{% for field in number_fields if field not in ('control-height', 'control-width') or selection[field] %}--setting-{{ field }}:{{ selection[field] }}{{ "%" if field == "body-width" else "px" }};{% endfor %}">
+  <a class="db-shell-skip" href="#main">Skip to content</a>
+  <header class="db-shell-header">
+    <div class="db-shell-bar">
+      <a class="db-shell-brand" href="{{ url_for('index') }}">Dark Blue</a>
+      <nav class="db-shell-menu" aria-label="Main menu">
+        {% if not saved_preview %}<a href="#appearance">Appearance</a>{% endif %}
+        <a href="#group-controls">Controls</a>
+        <a href="#group-composition">Composition</a>
+        <a href="#group-feedback">Data &amp; feedback</a>
+      </nav>
+      {% if saved_preview %}
+      <span class="db-shell-avatar" role="img" aria-label="Sample user avatar">DB</span>
+      {% else %}
+      <div class="db-catalog-header-actions">
+        <button class="db-button db-catalog-saved-trigger" id="open-saved-themes" type="button" aria-haspopup="dialog" aria-controls="saved-theme-dialog" hidden>Saved themes</button>
+        <div class="db-catalog-avatar">
+          <button class="db-shell-avatar" type="button" id="avatar-toggle" aria-label="Account options" aria-expanded="false" aria-controls="avatar-options" hidden>DB</button>
+          <div class="db-catalog-avatar-options" id="avatar-options" hidden>
+            <a href="#appearance">Appearance settings</a>
+            <button type="button" data-avatar-saved>Saved themes</button>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <div class="db-shell-layout">
+    <aside class="db-shell-left db-catalog-rail" id="shell-left" aria-label="Component navigation">
+      <nav class="db-shell-nav" aria-label="Components">
+        {% for key, title, entries in groups %}
+        <div class="db-catalog-nav-group">
+          <h2 class="db-shell-rail-title" id="nav-{{ key }}">{{ title }}</h2>
+          {% for slug, label in entries %}
+          <a href="#component-{{ slug }}">{{ label }}</a>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </nav>
+    </aside>
+
+    <main class="db-shell-main db-catalog-main" id="main" tabindex="-1">
+      <div class="db-catalog-heading">
+        {% if saved_preview %}
+        <h1>{{ saved_preview.name or appearance.palette[selection.palette] }}</h1>
+        {% if saved_preview.description %}<p>{{ saved_preview.description }}</p>{% endif %}
+        {% else %}
+        <h1>Component library</h1>
+        <p>Build a theme from the live components and save it as an instance.</p>
+        {% endif %}
+      </div>
+      {% if not saved_preview %}
+      <section class="db-catalog-appearance" id="appearance" aria-labelledby="appearance-title">
+        <h2 id="appearance-title">Appearance</h2>
+        <form class="db-catalog-settings" id="theme-settings" method="post" action="{{ url_for('save_theme_instance') }}" aria-labelledby="appearance-title">
+          {% macro number(field, note="", unit="px") %}
+          {% set label, minimum, maximum, default = number_fields[field] %}
+          <div class="db-catalog-setting">
+            <label for="theme-{{ field }}">{{ label }} ({{ unit }})</label>
+            <input class="db-textbox" type="number" id="theme-{{ field }}" name="{{ field }}" min="{{ minimum }}" max="{{ maximum }}" step="1" value="{{ selection[field] }}" required{% if note %} aria-describedby="hint-{{ field }}"{% endif %}>
+            {% if note %}<small id="hint-{{ field }}" class="db-hint">{{ note }}</small>{% endif %}
+          </div>
+          {% endmacro %}
+          <div class="db-catalog-setting-grid">
+          {% for field, options in appearance.items() %}
+          <div class="db-catalog-setting">
+            <label for="theme-{{ field }}">{{ {"font": "Typeface", "mode": "Mode", "background": "Background", "palette": "Color combination"}[field] }}</label>
+            <select class="db-dropdown" id="theme-{{ field }}" name="{{ field }}">
+              {% for key, label in options.items() %}
+              <option value="{{ key }}"{% if key == selection[field] %} selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          {% endfor %}
+          </div>
+          <fieldset class="db-catalog-settings-group">
+            <legend>Shell layout</legend>
+            <div class="db-catalog-setting-grid">
+              {{ number("header-height", "Current: " ~ selection["header-height"] ~ " px") }}
+              {{ number("header-gap", "Narrow screens may use a smaller gap") }}
+              {{ number("nav-gap") }}
+              {{ number("nav-width", "Applied when the left panel sits beside the content") }}
+              {{ number("body-width", "Narrow screens keep enough room for the controls", "%") }}
+              {{ number("menu-bar-gap") }}
+            </div>
+            <div class="db-catalog-checks">
+              {% for field, (label, default) in toggles.items() if field != "input-focus-border" %}
+              <label class="db-choice"><input class="db-checkbox" type="checkbox" name="{{ field }}"{% if selection[field] %} checked{% endif %}>{{ label }}</label>
+              {% endfor %}
+            </div>
+          </fieldset>
+          <fieldset class="db-catalog-settings-group">
+            <legend>Component sizing</legend>
+            <div class="db-catalog-setting-grid">
+              <div class="db-catalog-setting">
+                <label for="theme-size">Size preset</label>
+                <select id="theme-size" class="db-dropdown" name="size">
+                  {% for key, label in sizes.items() %}
+                  <option value="{{ key }}"{% if key == selection.size %} selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              {{ number("control-height", "0 uses the preset. Overrides start at 24 px.") }}
+              {{ number("control-width", "0 uses the natural width") }}
+              {{ number("radius") }}
+            </div>
+            <div class="db-catalog-checks">
+              <label class="db-choice"><input class="db-checkbox" type="checkbox" name="input-focus-border"{% if selection["input-focus-border"] %} checked{% endif %}>{{ toggles["input-focus-border"][0] }}</label>
+            </div>
+          </fieldset>
+          <fieldset class="db-catalog-settings-group db-catalog-save-details">
+            <legend>Instance details</legend>
+            <div class="db-field">
+              <label class="db-label" for="instance-name">Theme name <span class="db-hint">(optional)</span></label>
+              <input class="db-textbox" type="text" id="instance-name" name="name" maxlength="{{ instance_text_limits.name }}" data-instance-text>
+            </div>
+            <div class="db-field">
+              <label class="db-label" for="instance-description">Description <span class="db-hint">(optional)</span></label>
+              <textarea class="db-textarea" id="instance-description" name="description" rows="2" maxlength="{{ instance_text_limits.description }}" data-instance-text></textarea>
+            </div>
+            <button class="db-button db-button--primary db-catalog-save" type="submit" hidden>Save theme instance</button>
+          </fieldset>
+        </form>
+        <noscript><p class="db-shell-muted">Enable JavaScript to preview and save theme settings.</p></noscript>
+        <p class="db-catalog-status" id="theme-status" role="status" aria-atomic="true"></p>
+      </section>
+      {% endif %}
+      {% include 'component-previews.html' %}
+    </main>
+
+  </div>
+
+  <footer class="db-shell-footer">
+    <div class="db-shell-bar"><span>Dark Blue · UI theme library</span></div>
+  </footer>
+
+  {% if not saved_preview %}
+  <dialog class="db-dialog db-catalog-saved-dialog" id="saved-theme-dialog" aria-labelledby="saved-theme-title">
+    <header class="db-catalog-saved-heading">
+      <h2 id="saved-theme-title">Saved instances</h2>
+      <form method="dialog"><button class="db-button db-button--quiet" type="submit" autofocus>Close</button></form>
+    </header>
+    <p class="db-shell-muted db-catalog-empty" id="saved-theme-empty"{% if instances %} hidden{% endif %}>Save a theme from Appearance to preview it here.</p>
+    <ul class="db-catalog-saved" id="saved-themes">
+      {% for instance in instances %}
+      <li class="db-catalog-instance">
+        <div class="db-catalog-instance-summary">
+          <strong>{{ instance.name or appearance.palette[instance.palette] }}</strong>
+          <span>{{ appearance.palette[instance.palette] }} · {{ appearance.mode[instance.mode] }} · {{ appearance.background[instance.background] }} · {{ appearance.font[instance.font] }}</span>
+          <p class="db-catalog-instance-description"{% if not instance.description %} hidden{% endif %}>{{ instance.description }}</p>
+          <time datetime="{{ instance.created_at }}">{{ instance.created_at[:10] }}</time>
+        </div>
+        <a class="db-button" href="{{ url_for('preview_saved_theme', instance_id=instance.id) }}">Preview</a>
+      </li>
+      {% endfor %}
+    </ul>
+  </dialog>
+
+  <template id="saved-theme-template">
+    <li class="db-catalog-instance">
+      <div class="db-catalog-instance-summary"><strong></strong><span></span><p class="db-catalog-instance-description" hidden></p><time></time></div>
+      <a class="db-button">Preview</a>
+    </li>
+  </template>
+  {% endif %}
+</body>
+</html>

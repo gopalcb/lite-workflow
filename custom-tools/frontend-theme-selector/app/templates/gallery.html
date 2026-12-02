@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block assets %}
+<script src="{{ url_for('static', filename='gallery.js') }}" defer></script>
+{% endblock %}
+{% block content %}
+<h1>Choose a frontend theme</h1>
+{% if themes %}
+<div class="fts-grid" id="themes" data-save-url="{{ url_for('save') }}">
+  {% for theme in themes %}
+  <article class="db-card fts-card" aria-labelledby="theme-{{ theme.id }}">
+    <div class="db-card__body">
+      <h2 id="theme-{{ theme.id }}">{{ theme.name }}</h2>
+      {% if theme.description %}<p class="db-shell-muted">{{ theme.description }}</p>{% endif %}
+      <div class="db-shell-actions">
+        <a class="db-button" href="{{ url_for('preview', theme_id=theme.id) }}">Preview</a>
+        <button class="db-button" type="button" aria-pressed="false" data-select="{{ theme.id }}">Select</button>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+<div class="db-shell-actions fts-save">
+  <button class="db-button db-button--primary" id="save" type="button" disabled>Save</button>
+  <a class="db-button" id="indexing-link" target="_blank" rel="noopener" hidden>Open indexing</a>
+  <p class="db-shell-muted" id="save-status" role="status"></p>
+</div>
+{% else %}
+<p class="db-shell-muted">No saved themes are available. Save a theme in the reusable theme builder and reopen the selector.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ theme.name }} · Theme preview{% endblock %}
+{% block assets %}
+<link rel="stylesheet" href="{{ url_for('theme_asset', name='catalogue.css') }}">
+{% for asset in component_css if asset not in picker_assets %}
+<link rel="stylesheet" href="{{ url_for('theme_asset', name=asset) }}">
+{% endfor %}
+{% for asset in component_js %}
+<script src="{{ url_for('theme_asset', name=asset) }}" defer></script>
+{% endfor %}
+{% endblock %}
+{% block content %}
+<div class="fts-heading">
+  <div>
+    <h1>{{ theme.name }}</h1>
+    {% if theme.description %}<p class="db-shell-muted">{{ theme.description }}</p>{% endif %}
+  </div>
+  <a class="db-button" href="{{ url_for('gallery') }}">Back to themes</a>
+</div>
+{% include "builder/component-previews.html" %}
+{% endblock %}
