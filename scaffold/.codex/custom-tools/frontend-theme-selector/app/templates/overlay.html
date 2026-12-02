@@ -1,0 +1,33 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='selector.css') }}">
+<div id="fts-overlay" data-submit-url="{{ url_for('submit', theme_id=theme.id) }}"
+     data-gallery-url="{{ url_for('gallery') }}">
+  <form class="fts-bar">
+    <div class="fts-bar-meta">
+      <label><input id="fts-inspect" type="checkbox" checked> Inspect components</label>
+      <output id="fts-count" aria-live="polite">0 selected</output>
+    </div>
+    <div class="fts-bar-controls">
+      <div class="fts-other-field">
+        <label for="fts-other">Other instructions</label>
+        <input id="fts-other" type="text" placeholder="Other instructions" maxlength="2000">
+      </div>
+      <label><input id="fts-default" type="checkbox"{% if default_theme == theme %} checked{% endif %}> Set as default theme</label>
+      <button type="submit" class="fts-primary">Submit</button>
+    </div>
+    <p id="fts-status" role="status" hidden></p>
+  </form>
+  <dialog id="fts-dialog" aria-labelledby="fts-dialog-title">
+    <form method="dialog">
+      <h2 id="fts-dialog-title">Add usage instruction</h2>
+      <p id="fts-element"></p>
+      <label for="fts-note">Usage instruction</label>
+      <textarea id="fts-note" maxlength="2000" rows="4" placeholder="How should Codex use this element?"></textarea>
+      <div class="fts-dialog-actions">
+        <button type="submit" value="remove" id="fts-remove" hidden>Remove selection</button>
+        <button type="submit" value="cancel">Cancel</button>
+        <button type="submit" value="save" class="fts-primary">Save selection</button>
+      </div>
+    </form>
+  </dialog>
+</div>
+<script src="{{ url_for('static', filename='selector.js') }}" defer></script>

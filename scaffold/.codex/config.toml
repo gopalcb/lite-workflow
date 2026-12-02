@@ -15,9 +15,19 @@
 command = "uv"
 args = ["run", "--script", ".codex/custom-tools/markdown_writer.py"]
 
+[mcp_servers.markdown_writer.tools.write_markdown]
+approval_mode = "approve"
+
 [mcp_servers.ask_user_form]
 command = "uv"
 args = ["run", "--managed-python", "--script", ".codex/custom-tools/ask_user_form.py"]
+# Let the ten-minute form close and return before the MCP call times out.
+tool_timeout_sec = 610
+
+[mcp_servers.frontend_theme_selector]
+command = "uv"
+args = ["run", "--script", ".codex/custom-tools/frontend-theme-selector/selector.py"]
+tool_timeout_sec = 120
 
 [agents]
 max_concurrent_threads_per_session = 4
