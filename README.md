@@ -1,4 +1,4 @@
-# Codex development workflow scaffold
+# Lite Workflow
 
 From a project’s root directory, run `codex-init`. It installs the templates from the local workflow checkout when available. A standalone initializer downloads the default branch of this repository into a temporary directory.
 
@@ -20,4 +20,4 @@ The command requires Python 3.9 or newer. The remote fallback also requires Git 
 
 The local installer registers a startup hook in `.zshrc` for interactive Codex sessions. The picker can also open through the native project hook or during the first UI build. [Custom tool calling rules](rules/custom-tool-calling-rules.md#frontend-theme-selector) · [Codex hook trust](https://learn.chatgpt.com/docs/hooks)
 
-The annotated tag `december-2026` marks the original scaffold.
+The annotated tag `december-2026` identifies the December 2026 workflow snapshot.

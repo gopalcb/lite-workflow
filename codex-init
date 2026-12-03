@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Iterator, Optional
 
 
-WORKFLOW_REPO = "https://github.com/gopalcb/codex-agent-workflow.git"
+WORKFLOW_REPO = "https://github.com/gopalcb/lite-workflow.git"
 STATE_FILE = Path(".agents/state.json")
 IGNORE_FILE = Path(".gitignore")
 IGNORE_TEMPLATE = Path("gitignore")
