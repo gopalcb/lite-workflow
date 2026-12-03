@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Iterator
 
 HOOK_DIRECTORY = Path(__file__).resolve().parent
-SELECTOR = HOOK_DIRECTORY.parent / "custom-tools/frontend-theme-selector/selector.py"
+SELECTOR = Path(".codex/custom-tools/frontend-theme-selector/selector.py")
 NONINTERACTIVE = {
     "app", "app-server", "e", "exec", "exec-server", "review", "sandbox", "debug",
     "remote-control", "apply", "a", "queue", "agents", "mcp", "plugin", "help",
@@ -68,7 +68,8 @@ def theme_configured(project: Path) -> bool:
 
 
 def launch_picker(project: Path) -> None:
-    if theme_configured(project) or (uv := shutil.which("uv")) is None:
+    selector = project / SELECTOR
+    if not selector.is_file() or theme_configured(project) or (uv := shutil.which("uv")) is None:
         return
     runtime = project / ".codex/custom-tools/tool-calling-data"
     if not runtime.resolve().is_relative_to(project):
@@ -79,7 +80,7 @@ def launch_picker(project: Path) -> None:
         return
     with log_path.open("a") as log:
         subprocess.Popen(
-            [uv, "run", "--script", str(SELECTOR), "--serve-on-start", "--workspace", str(project)],
+            [uv, "run", "--script", str(selector), "--serve-on-start", "--workspace", str(project)],
             cwd=project, stdin=subprocess.DEVNULL, stdout=log, stderr=log,
             start_new_session=True,
         )

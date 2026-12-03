@@ -202,36 +202,61 @@ def write_change(project: Path, change: FileChange) -> None:
 
 
 def install_shell_hook(workflow: Path) -> None:
-    hook = workflow / "theme-start.zsh"
-    if not hook.is_file() or Path(os.environ.get("SHELL", "")).name != "zsh":
+    hook_files = (Path("theme-start.zsh"), Path("hooks/frontend-theme-start.py"))
+    if Path(os.environ.get("SHELL", "")).name != "zsh" or not all(
+        (workflow / path).is_file() for path in hook_files
+    ):
         return
     directory = Path(os.environ.get("ZDOTDIR") or Path.home()).expanduser()
     rc = directory / ".zshrc"
+    config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config").expanduser()
+    hook_directory = config / "lite-workflow"
+    for path in hook_files:
+        destination = inspect_destination(hook_directory, path)
+        previous = (hook_directory / path).read_bytes() if destination else None
+        content = (workflow / path).read_bytes()
+        if content != previous:
+            write_change(hook_directory, FileChange(path, content, previous, 0o644))
+
     marker = "# codex-init theme startup"
-    if rc.is_file() and marker in rc.read_text(encoding="utf-8"):
+    source = f"source {shlex.quote(str(hook_directory / hook_files[0]))}"
+    text = rc.read_text(encoding="utf-8") if rc.is_file() else ""
+    lines = text.splitlines(keepends=True)
+    for index, line in enumerate(lines[:-1]):
+        if line.rstrip("\n") != marker:
+            continue
+        try:
+            current = shlex.split(lines[index + 1], comments=True)
+        except ValueError:
+            continue
+        if len(current) == 2 and current[0] == "source" and Path(current[1]).name == hook_files[0].name:
+            if lines[index + 1].rstrip("\n") != source:
+                lines[index + 1] = f"{source}\n"
+                rc.write_text("".join(lines), encoding="utf-8")
+            return
+    if marker in text:
         return
     directory.mkdir(parents=True, exist_ok=True)
     with rc.open("a", encoding="utf-8") as stream:
-        stream.write(f"\n{marker}\nsource {shlex.quote(str(hook))}\n")
+        stream.write(f"\n{marker}\n{source}\n")
     print(f"Enabled the Codex theme startup hook for new zsh sessions in {rc}.")
 
 
 def main() -> int:
     argparse.ArgumentParser(description=__doc__).parse_args()
+    with tempfile.TemporaryDirectory(prefix="codex-init-") as cache:
+        return install_from_git(Path(cache).resolve() / "workflow")
+
+
+def install_from_git(workflow: Path) -> int:
     project = Path.cwd()
     installed = 0
     try:
-        workflow = Path(__file__).resolve().parent
-        if (workflow / "scaffold/AGENTS.md").is_file():
-            changes = plan_install(workflow, project)
-        else:
-            with tempfile.TemporaryDirectory(prefix="codex-init-") as cache:
-                checkout = Path(cache) / "workflow"
-                subprocess.run(
-                    ["git", "clone", "--quiet", "--depth", "1", WORKFLOW_REPO, str(checkout)],
-                    check=True,
-                )
-                changes = plan_install(checkout, project)
+        subprocess.run(
+            ["git", "clone", "--quiet", "--depth", "1", WORKFLOW_REPO, str(workflow)],
+            check=True,
+        )
+        changes = plan_install(workflow, project)
         if not changes:
             install_shell_hook(workflow)
             print("The scaffold is already up to date.")

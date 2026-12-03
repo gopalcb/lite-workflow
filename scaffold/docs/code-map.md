@@ -2,7 +2,7 @@
 
 | File | Function | Responsibility |
 | --- | --- | --- |
-| Local workflow checkout `codex-init`, `scaffold/gitignore` | `template_files`, `plan_install`, `merge_ignore_rules` | Map templates to the project, skip checkout-only docs, and merge the Git ignore rules. |
+| `codex-init`, `scaffold/gitignore` | `install_from_git`, `template_files`, `plan_install`, `merge_ignore_rules` | Clone Lite Workflow, map templates to the project, skip checkout-only docs, and merge the Git ignore rules. |
 | `.codex/custom-tools/markdown_writer.py` | `write_markdown`, `save_markdown` | Records the call, checks workspace containment before writing Markdown as UTF-8, and returns the workspace-relative saved path. |
 | `.codex/custom-tools/ask_user_form.py` | `ask_user`, `collect_answers`, `main` | Records questions and answers, launches the form in a separate Python process, and dispatches MCP stdio or the child form process. |
 | `.codex/custom-tools/ask_user_form.py` | `show_form` | Runs the **Agent: Clarification Needed** window in the child process, shows the questions, and returns trimmed answers on Submit or an empty result after 600 seconds. |
@@ -15,7 +15,7 @@ Paths in the tables show the installed project layout. In this checkout the conf
 
 | File | Entry point | Responsibility |
 | --- | --- | --- |
-| `.codex/hooks.json`, `.codex/hooks/frontend-theme-start.py` | `SessionStart`, `shell_project`, `launch_picker` | Check whether the interactive CLI launch needs theme setup and start the Selenium worker in the background. The local workflow's zsh launch hook calls the same entry point. |
+| `.codex/hooks.json`, `.codex/hooks/frontend-theme-start.py` | `SessionStart`, `shell_project`, `launch_picker` | Check whether the interactive CLI launch needs theme setup and start the Selenium worker in the background. The installer also copies the zsh launch hook and its Python entry point to the user's config directory. |
 | `.codex/custom-tools/frontend-theme-selector/selector.py` | `serve_picker`, `open_selector`, `wait_for_selection`, `get_default_theme` | Run one tokenized loopback picker per project, launch Selenium, share picker information with MCP, and return completed theme files. |
 | `.codex/custom-tools/frontend-theme-selector/app/__init__.py`, `app/api/selector.py` | `create_app`, `register_selector_routes` | Render the gallery and preview, serve library assets, validate saves, and report the active model and indexing progress. |
 | `.codex/custom-tools/frontend-theme-selector/app/services/themes.py` | `ThemeLibrary` | Normalize saved theme instances using the builder settings and resolve catalogue components and assets. |
